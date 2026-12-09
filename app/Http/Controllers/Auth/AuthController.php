@@ -54,6 +54,16 @@ class AuthController extends Controller
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
+        try {
+            \App\Models\Notifikasi::kirim(
+                $user->id_user,
+                'Login Berhasil',
+                'Anda baru saja login ke Panel Admin VONIC pada ' . now()->format('d M Y, H:i') . ' WIB.',
+                '/admin/dashboard'
+            );
+        } catch (\Throwable $e) {
+        }
+
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
                 'success'  => true,

@@ -9,7 +9,11 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('partisipasi', function (Blueprint $table) {
-            $table->string('pilihan_kelompok', 255)->nullable()->change();
+            if (!Schema::hasColumn('partisipasi', 'pilihan_kelompok')) {
+                $table->string('pilihan_kelompok', 255)->nullable();
+            } else {
+                $table->string('pilihan_kelompok', 255)->nullable()->change();
+            }
         });
 
         Schema::table('paket_wisata', function (Blueprint $table) {

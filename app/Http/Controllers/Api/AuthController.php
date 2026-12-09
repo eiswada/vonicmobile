@@ -64,6 +64,16 @@ class AuthController extends Controller
 
         $token = $user->createToken('vonic-api')->plainTextToken;
 
+        try {
+            \App\Models\Notifikasi::kirim(
+                $user->id_user,
+                'Login Berhasil',
+                'Anda baru saja masuk ke VONIC Mobile pada ' . now()->format('d M Y, H:i') . ' WIB.',
+                '/home'
+            );
+        } catch (\Throwable $e) {
+        }
+
         return response()->json([
             'success' => true,
             'message' => 'Login user berhasil.',

@@ -61,6 +61,16 @@ class GoogleAuthController extends Controller
         // Buat Sanctum token
         $token = $user->createToken('vonic-user')->plainTextToken;
 
+        try {
+            \App\Models\Notifikasi::kirim(
+                $user->id_user,
+                'Login Berhasil',
+                'Anda baru saja masuk ke VONIC Web pada ' . now()->format('d M Y, H:i') . ' WIB.',
+                '/home'
+            );
+        } catch (\Throwable $e) {
+        }
+
         // Kirim token + data user ke frontend via hidden page (localStorage hanya bisa diset via JS)
         $userData = json_encode([
             'id'    => $user->id_user,

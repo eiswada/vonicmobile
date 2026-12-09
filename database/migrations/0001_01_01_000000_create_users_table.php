@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('nama');
             $table->string('nip')->unique();
             $table->string('email')->unique();
+            $table->string('password')->nullable();
             $table->string('pekerjaan')->nullable();
             $table->string('unit_kerja')->nullable();
             $table->string('no_telp')->nullable();
