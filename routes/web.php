@@ -62,23 +62,23 @@ Route::get('/home', function () {
         ->take(3)
         ->values();
 
-    return view('home', compact('pollingAktif', 'riwayatList'));
+    return view('user.home', compact('pollingAktif', 'riwayatList'));
 })->name('home');
 
 Route::get('/riwayat', function () {
-    return view('riwayat');
+    return view('user.riwayat');
 })->name('riwayat');
 
 Route::get('/voting', function () {
-    return view('voting');
+    return view('user.voting');
 })->name('voting');
 
 Route::get('/profile', function () {
-    return view('profile');
+    return view('user.profile');
 })->name('profile');
 
 Route::get('/notifikasi', function () {
-    return view('notifikasi');
+    return view('user.notifikasi');
 })->name('notifikasi');
 
 Route::prefix('admin')->name('admin.')->group(function () {
