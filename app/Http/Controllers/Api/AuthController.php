@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
 class AuthController extends Controller
@@ -17,13 +18,19 @@ class AuthController extends Controller
             'id_token' => 'required|string',
         ]);
 
-        $client = new \Google\Client([
-            'client_id' => config('services.google.client_id'),
+        $response = Http::timeout(10)->get('https://oauth2.googleapis.com/tokeninfo', [
+            'id_token' => $request->id_token,
         ]);
 
-        $payload = $client->verifyIdToken($request->id_token);
+        $payload = $response->ok() ? $response->json() : null;
+        $clientId = config('services.google.client_id');
 
-        if (!$payload) {
+        $isValidToken = is_array($payload)
+            && (!$clientId || ($payload['aud'] ?? null) === $clientId)
+            && in_array($payload['iss'] ?? '', ['accounts.google.com', 'https://accounts.google.com'], true)
+            && isset($payload['exp']) && (int) $payload['exp'] > time();
+
+        if (!$isValidToken) {
             return response()->json([
                 'success' => false,
                 'message' => 'Token Google tidak valid.',
@@ -32,7 +39,7 @@ class AuthController extends Controller
         }
 
         $email = $payload['email'] ?? null;
-        $emailVerified = $payload['email_verified'] ?? false;
+        $emailVerified = filter_var($payload['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
         if (!$email || !$emailVerified || !str_ends_with(strtolower($email), '@mail.ugm.ac.id')) {
             return response()->json([
